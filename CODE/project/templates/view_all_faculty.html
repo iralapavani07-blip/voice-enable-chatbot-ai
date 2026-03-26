@@ -1,0 +1,283 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block main %}
+<div class="main-content" id="mainContent">
+    <h2 class="page-title">All Faculty Members</h2>
+
+    <!-- Messages (Success/Error/Warning/Info) -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <p class="{% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="faculty-grid">
+        {% for faculty in faculty_members %}
+        <div class="faculty-card">
+            <div class="card-header">
+                <h3>{{ faculty.faculty_name }}</h3>
+                <span class="faculty-subject">Subject: {{ faculty.subject }}</span>
+            </div>
+            <div class="card-body">
+                <p><strong>Department:</strong> {{ faculty.department }}</p>
+                <p><strong>Email:</strong> {{ faculty.email }}</p>
+                <p><strong>Phone:</strong> {{ faculty.phone_number|default:"N/A" }}</p>
+                <p><strong>Year:</strong> {{ faculty.ac_year }}</p>
+                <p><strong>Semester:</strong> {{ faculty.semester }}</p>
+            </div>
+            <div class="card-actions">
+                <!-- <a href="#" class="action-link">Edit</a> -->
+                <a href="{% url 'delete_faculty' faculty.id %}" class="action-link delete">Delete</a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="no-data">No faculty members found.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2E86C1;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin-bottom: 25px;
+        text-align: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Messages (Success/Error/Warning/Info) */
+    .messages {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 15px;
+        font-weight: 500;
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+        border-radius: 8px;
+    }
+
+    .messages p {
+        margin: 8px 0;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .messages p.success {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .messages p.error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+
+    .messages p.warning {
+        color: #856404;
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+    }
+
+    .messages p.info {
+        color: #0c5460;
+        background-color: #d1ecf1;
+        border: 1px solid #bee5eb;
+    }
+
+    .faculty-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 28px;
+        padding: 0 15px;
+    }
+
+    .faculty-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 24px;
+        text-align: left;
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        position: relative;
+    }
+
+    .faculty-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        border-color: #d1d9e0;
+    }
+
+    .card-header {
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .card-header h3 {
+        font-size: 19px;
+        color: #212529;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .faculty-subject {
+        display: block;
+        font-size: 13.5px;
+        color: #6c757d;
+        font-weight: 500;
+        margin-top: 4px;
+    }
+
+    .card-body p {
+        font-size: 15px;
+        color: #495057;
+        margin: 10px 0;
+        line-height: 1.5;
+    }
+
+    .card-body p strong {
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .card-actions {
+        margin-top: 18px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .action-link {
+        padding: 8px 16px;
+        text-decoration: none;
+        color: #2E86C1;
+        font-weight: 600;
+        font-size: 14px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: 1px solid transparent;
+    }
+
+    .action-link:hover {
+        color: #1E5A8D;
+        background: #f0f7ff;
+        border-color: #2E86C1;
+        transform: translateY(-1px);
+    }
+
+    .action-link.delete {
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .action-link.delete:hover {
+        color: #c82333;
+        background: #fdf2f2;
+        border-color: #c82333;
+    }
+
+    .no-data {
+        text-align: center;
+        font-size: 17px;
+        color: #6c757d;
+        padding: 30px 20px;
+        font-style: italic;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 1px dashed #dee2e6;
+        margin: 20px 15px;
+        grid-column: 1 / -1;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .faculty-grid {
+            grid-template-columns: 1fr;
+            gap: 22px;
+            padding: 0 10px;
+        }
+
+        .faculty-card {
+            padding: 20px;
+        }
+
+        .card-header h3 {
+            font-size: 18px;
+        }
+
+        .faculty-subject {
+            font-size: 13px;
+        }
+
+        .card-body p {
+            font-size: 14.5px;
+        }
+
+        .action-link {
+            padding: 7px 14px;
+            font-size: 13.5px;
+        }
+
+        .messages p {
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 22px;
+            letter-spacing: 1px;
+        }
+
+        .faculty-card {
+            padding: 16px;
+        }
+
+        .card-header h3 {
+            font-size: 17px;
+        }
+
+        .faculty-subject {
+            font-size: 12.5px;
+        }
+
+        .card-body p {
+            font-size: 14px;
+        }
+
+        .action-link {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .no-data {
+            font-size: 16px;
+            padding: 20px 15px;
+        }
+
+        .messages {
+            margin: 0 10px 18px;
+        }
+
+        .messages p {
+            padding: 9px 12px;
+            font-size: 13.5px;
+        }
+    }
+</style>
+{% endblock %}

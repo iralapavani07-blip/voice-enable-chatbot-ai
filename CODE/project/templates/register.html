@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Student Registration - AI Resource Optimizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* Global Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+            color: #495057;
+        }
+
+        /* Header Section */
+        .header {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 0;
+            text-align: center;
+            position: absolute;
+            top: 0;
+            z-index: 3;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .header .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2E86C1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Form Container */
+        .registration-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 0 15px rgba(46, 134, 193, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 100%;
+            max-width: 550px;
+            margin: 20px auto;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .registration-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15), 0 0 20px rgba(46, 134, 193, 0.15);
+        }
+
+        /* Form Header */
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-icon {
+            font-size: 36px;
+            color: #2E86C1;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .registration-container:hover .form-icon {
+            transform: rotate(15deg);
+        }
+
+        .form-title {
+            font-size: 30px;
+            font-weight: 700;
+            color: #2E86C1;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .form-subtitle {
+            font-size: 14px;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        /* Messages */
+        .messages {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .messages p {
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .messages p.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .messages p.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .messages p.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .messages p.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-label {
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            font-size: 14px;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            background: white;
+            padding: 0 5px;
+        }
+
+        .enhanced-input {
+            width: 100%;
+            padding: 12px 15px 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #495057;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .enhanced-input:focus + .form-label,
+        .enhanced-input:valid + .form-label {
+            top: -10px;
+            font-size: 12px;
+            color: #2E86C1;
+            font-weight: 600;
+        }
+
+        .enhanced-input:focus {
+            border-color: #2E86C1;
+            box-shadow: 0 0 10px rgba(46, 134, 193, 0.2), inset 0 1px 2px rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+        }
+
+        .enhanced-input::placeholder {
+            color: transparent;
+        }
+
+        /* Select Styling */
+        .enhanced-input.select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background: #ffffff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="%236c757d"><path d="M7 10l-5-5 1.41-1.41L7 7.17l4.59-4.58L12 5l-5 5z"/></svg>') no-repeat right 15px center;
+            padding-right: 40px;
+        }
+
+        .enhanced-input.select:focus + .form-label,
+        .enhanced-input.select:valid + .form-label {
+            top: -10px;
+            font-size: 12px;
+            color: #2E86C1;
+            font-weight: 600;
+        }
+
+        /* Submit Button */
+        .enhanced-btn {
+            background: linear-gradient(90deg, #2E86C1, #1E5A8D);
+            border: none;
+            border-radius: 25px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(46, 134, 193, 0.3);
+        }
+
+        .enhanced-btn:hover {
+            background: linear-gradient(90deg, #1E5A8D, #2E86C1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 134, 193, 0.4);
+        }
+
+        /* Additional Links */
+        .form-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .form-link a {
+            color: #2E86C1;
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .form-link a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background: #2E86C1;
+            transition: width 0.3s ease;
+        }
+
+        .form-link a:hover::after {
+            width: 100%;
+        }
+
+        .form-link a:hover {
+            color: #1E5A8D;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 15px 0;
+            color: #6c757d;
+            font-size: 12px;
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 2;
+            border-top: 1px solid #e9ecef;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .registration-container {
+                padding: 25px;
+                max-width: 90%;
+                margin: 80px auto 30px;
+            }
+
+            .form-title {
+                font-size: 26px;
+            }
+
+            .enhanced-input {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+
+            .enhanced-btn {
+                font-size: 15px;
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .registration-container {
+                padding: 20px;
+                margin: 70px auto 20px;
+            }
+
+            .form-header {
+                flex-direction: column;
+            }
+
+            .form-icon {
+                margin-bottom: 10px;
+            }
+
+            .form-title {
+                font-size: 24px;
+            }
+
+            .header .logo {
+                font-size: 24px;
+            }
+        }
+
+        /* Error Messages */
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .enhanced-input.error {
+            border-color: #dc3545;
+            box-shadow: 0 0 5px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Form Row for better spacing */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">AI Resource Optimizer</div>
+    </div>
+    <div class="registration-container">
+        <div class="form-header">
+            <i class="fas fa-user-graduate form-icon"></i>
+            <div>
+                <h2 class="form-title">Student Registration</h2>
+                {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                    <p class="{{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <p class="form-subtitle">Join our academic community today</p>
+            </div>
+        </div>
+        <form action="{% url 'user_register' %}" method="post" id="register-form">
+            {% csrf_token %}
+            
+            <!-- Name Row -->
+            <div class="form-row">
+                <!-- First Name -->
+                <div class="form-group">
+                    <input type="text" name="first_name" class="enhanced-input" placeholder=" " required>
+                    <label class="form-label">First Name</label>
+                    <div class="error-message" id="first-name-error"></div>
+                </div>
+
+                <!-- Last Name -->
+                <div class="form-group">
+                    <input type="text" name="last_name" class="enhanced-input" placeholder=" " required>
+                    <label class="form-label">Last Name</label>
+                    <div class="error-message" id="last-name-error"></div>
+                </div>
+            </div>
+
+            <!-- Username -->
+            <div class="form-group">
+                <input type="text" name="username" class="enhanced-input" placeholder=" " required pattern="[a-zA-Z0-9]{4,}" title="Username must be at least 4 characters and contain only letters and numbers">
+                <label class="form-label">Username</label>
+                <div class="error-message" id="username-error"></div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <input type="email" name="email" class="enhanced-input" placeholder=" " required>
+                <label class="form-label">Email Address</label>
+                <div class="error-message" id="email-error"></div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <input type="password" name="password" class="enhanced-input" placeholder=" " required minlength="8" autocomplete="new-password" title="Password must be at least 8 characters">
+                <label class="form-label">Password</label>
+                <div class="error-message" id="password-error"></div>
+            </div>
+
+            <!-- Department -->
+            <div class="form-group">
+                <select name="department" class="enhanced-input select" required>
+                    <option value="" disabled selected>Select Department</option>
+                    {% for i in get_departments %}
+                    <option value="{{i.department_name}}">{{i.department_name}}</option>
+                    {% endfor %}
+                </select>
+                <label class="form-label">Department</label>
+                <div class="error-message" id="department-error"></div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="enhanced-btn" id="form-submit">Register</button>
+
+            <!-- Login Link -->
+            <div class="form-link">
+                Already have an account? <a href="{% url 'user_login' %}">Sign in</a>
+            </div>
+        </form>
+    </div>
+    <div class="footer">
+        &copy; 2025 AI Resource Optimizer | Generated on Monday, October 27, 2025 at 04:15 PM IST
+    </div>
+
+    <script>
+        // Form validation
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            let isValid = true;
+            const inputs = document.querySelectorAll('.enhanced-input');
+            
+            // Reset errors
+            inputs.forEach(input => {
+                input.classList.remove('error');
+                const errorElement = input.nextElementSibling.nextElementSibling;
+                if (errorElement && errorElement.classList.contains('error-message')) {
+                    errorElement.style.display = 'none';
+                }
+            });
+
+            // Validate each field
+            inputs.forEach(input => {
+                if (input.value.trim() === '') {
+                    input.classList.add('error');
+                    const errorElement = input.nextElementSibling.nextElementSibling;
+                    if (errorElement && errorElement.classList.contains('error-message')) {
+                        errorElement.textContent = 'This field is required';
+                        errorElement.style.display = 'block';
+                    }
+                    isValid = false;
+                }
+            });
+
+            // Validate email format
+            const emailInput = document.querySelector('input[type="email"]');
+            if (emailInput.value.trim() !== '' && !isValidEmail(emailInput.value)) {
+                emailInput.classList.add('error');
+                const errorElement = emailInput.nextElementSibling.nextElementSibling;
+                if (errorElement) {
+                    errorElement.textContent = 'Please enter a valid email address';
+                    errorElement.style.display = 'block';
+                }
+                isValid = false;
+            }
+
+            // Validate password length
+            const passwordInput = document.querySelector('input[type="password"]');
+            if (passwordInput.value.trim() !== '' && passwordInput.value.length < 8) {
+                passwordInput.classList.add('error');
+                const errorElement = passwordInput.nextElementSibling.nextElementSibling;
+                if (errorElement) {
+                    errorElement.textContent = 'Password must be at least 8 characters';
+                    errorElement.style.display = 'block';
+                }
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+
+        // Real-time validation
+        document.querySelectorAll('.enhanced-input').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value.trim() !== '') {
+                    this.classList.remove('error');
+                    const errorElement = this.nextElementSibling.nextElementSibling;
+                    if (errorElement && errorElement.classList.contains('error-message')) {
+                        errorElement.style.display = 'none';
+                    }
+                }
+            });
+        });
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+    </script>
+</body>
+</html>

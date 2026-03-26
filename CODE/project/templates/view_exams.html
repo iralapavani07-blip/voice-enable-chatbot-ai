@@ -1,0 +1,473 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block main %}
+<div class="main-content" id="mainContent">
+    <h2 class="page-title">All Scheduled Exams</h2>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <p class="{% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Filters -->
+    <div class="filters-container">
+        <form method="GET" class="filter-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="department_filter">Department:</label>
+                    <select id="department_filter" name="department" class="filter-input">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.department_name }}" {% if selected_department == dept.department_name %}selected{% endif %}>
+                            {{ dept.department_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="semester_filter">Semester:</label>
+                    <select id="semester_filter" name="semester" class="filter-input">
+                        <option value="">All Semesters</option>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="exam_type_filter">Exam Type:</label>
+                    <select id="exam_type_filter" name="exam_type" class="filter-input">
+                        <option value="">All Types</option>
+                        <option value="Midterm" {% if selected_exam_type == "Midterm" %}selected{% endif %}>Midterm</option>
+                        <option value="Final" {% if selected_exam_type == "Final" %}selected{% endif %}>Final</option>
+                        <option value="Quiz" {% if selected_exam_type == "Quiz" %}selected{% endif %}>Quiz</option>
+                        <option value="Practical" {% if selected_exam_type == "Practical" %}selected{% endif %}>Practical</option>
+                        <option value="Assignment" {% if selected_exam_type == "Assignment" %}selected{% endif %}>Assignment</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="year_filter">Academic Year:</label>
+                    <select id="year_filter" name="academic_year" class="filter-input">
+                        <option value="">All Years</option>
+                        {% for year in academic_years %}
+                        <option value="{{ year.start_year }}-{{ year.end_year }}" {% if selected_academic_year == year.start_year|add:"-"|add:year.end_year %}selected{% endif %}>
+                            {{ year.start_year }}-{{ year.end_year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="filter-btn">Apply Filters</button>
+                <a href="{% url 'view_exams' %}" class="clear-btn">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Exams Table -->
+    <div class="table-container">
+        {% if exams %}
+        <div class="table-responsive">
+            <table class="exams-table">
+                <thead>
+                    <tr>
+                        <th>Academic Year</th>
+                        <th>Exam Type</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td>{{ exam.academic_year }}</td>
+                        <td>
+                            <span class="exam-type-badge exam-type-{{ exam.exam_type|lower }}">
+                                {{ exam.exam_type }}
+                            </span>
+                        </td>
+                        <td>{{ exam.department }}</td>
+                        <td>Semester {{ exam.semester }}</td>
+                        <td>{{ exam.exam_start_date|date:"M d, Y" }}</td>
+                        <td>{{ exam.exam_end_date|date:"M d, Y" }}</td>
+                        <td>
+                            {% with duration=exam.exam_end_date|timeuntil:exam.exam_start_date %}
+                            {{ duration }}
+                            {% endwith %}
+                        </td>
+                        <td>
+                            {% if exam.exam_end_date < today %}
+                                <span class="status-badge status-completed">Completed</span>
+                            {% elif exam.exam_start_date <= today and exam.exam_end_date >= today %}
+                                <span class="status-badge status-ongoing">Ongoing</span>
+                            {% else %}
+                                <span class="status-badge status-upcoming">Upcoming</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions">
+                            <a href="{% url 'delete_exam' exam.id %}" class="action-btn delete-btn" title="Delete Exam" onclick="return confirm('Are you sure you want to delete this exam?')">
+                                🗑️
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if exams.has_other_pages %}
+        <div class="pagination">
+            {% if exams.has_previous %}
+                <a href="?page=1{% if selected_department %}&department={{ selected_department }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}{% if selected_exam_type %}&exam_type={{ selected_exam_type }}{% endif %}{% if selected_academic_year %}&academic_year={{ selected_academic_year }}{% endif %}" class="page-link">&laquo; First</a>
+                <a href="?page={{ exams.previous_page_number }}{% if selected_department %}&department={{ selected_department }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}{% if selected_exam_type %}&exam_type={{ selected_exam_type }}{% endif %}{% if selected_academic_year %}&academic_year={{ selected_academic_year }}{% endif %}" class="page-link">Previous</a>
+            {% endif %}
+
+            <span class="current-page">
+                Page {{ exams.number }} of {{ exams.paginator.num_pages }}
+            </span>
+
+            {% if exams.has_next %}
+                <a href="?page={{ exams.next_page_number }}{% if selected_department %}&department={{ selected_department }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}{% if selected_exam_type %}&exam_type={{ selected_exam_type }}{% endif %}{% if selected_academic_year %}&academic_year={{ selected_academic_year }}{% endif %}" class="page-link">Next</a>
+                <a href="?page={{ exams.paginator.num_pages }}{% if selected_department %}&department={{ selected_department }}{% endif %}{% if selected_semester %}&semester={{ selected_semester }}{% endif %}{% if selected_exam_type %}&exam_type={{ selected_exam_type }}{% endif %}{% if selected_academic_year %}&academic_year={{ selected_academic_year }}{% endif %}" class="page-link">Last &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="no-data">
+            <p>No exams found matching your criteria.</p>
+            <a href="{% url 'add_exam' %}" class="action-btn">Schedule New Exam</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2E86C1;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin-bottom: 25px;
+        text-align: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Messages */
+    .messages {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 15px;
+        font-weight: 500;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        border-radius: 8px;
+    }
+
+    .messages p {
+        margin: 8px 0;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .messages p.success {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .messages p.error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+
+    /* Filters */
+    .filters-container {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        margin-bottom: 25px;
+        border: 1px solid #e9ecef;
+    }
+
+    .filter-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .filter-input {
+        padding: 12px 14px;
+        font-size: 14px;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        background: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    .filter-input:focus {
+        outline: none;
+        border-color: #2E86C1;
+        box-shadow: 0 0 0 3px rgba(46, 134, 193, 0.15);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn, .clear-btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .filter-btn {
+        background: linear-gradient(90deg, #2E86C1, #1E5A8D);
+        color: white;
+    }
+
+    .filter-btn:hover {
+        background: linear-gradient(90deg, #1E5A8D, #2E86C1);
+        transform: translateY(-2px);
+    }
+
+    .clear-btn {
+        background: #6c757d;
+        color: white;
+    }
+
+    .clear-btn:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+
+    /* Table */
+    .table-container {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .exams-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .exams-table th {
+        background: linear-gradient(90deg, #2E86C1, #1E5A8D);
+        color: white;
+        padding: 16px 12px;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 13px;
+    }
+
+    .exams-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #e9ecef;
+        vertical-align: middle;
+    }
+
+    .exams-table tbody tr:hover {
+        background-color: #f8fdff;
+    }
+
+    /* Badges */
+    .exam-type-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .exam-type-midterm { background: #fff3cd; color: #856404; }
+    .exam-type-final { background: #d4edda; color: #155724; }
+    .exam-type-quiz { background: #d1ecf1; color: #0c5460; }
+    .exam-type-practical { background: #e2e3e5; color: #383d41; }
+    .exam-type-assignment { background: #f8d7da; color: #721c24; }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-ongoing { background: #fff3cd; color: #856404; }
+    .status-upcoming { background: #d1ecf1; color: #0c5460; }
+
+    /* Actions */
+    .actions {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .action-btn {
+        padding: 8px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .edit-btn {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .edit-btn:hover {
+        background: #c3e6cb;
+        transform: scale(1.1);
+    }
+
+    .delete-btn {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .delete-btn:hover {
+        background: #f5c6cb;
+        transform: scale(1.1);
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 25px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .page-link {
+        padding: 10px 16px;
+        background: #f8f9fa;
+        color: #2E86C1;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 1px solid #dee2e6;
+    }
+
+    .page-link:hover {
+        background: #2E86C1;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .current-page {
+        padding: 10px 16px;
+        background: #2E86C1;
+        color: white;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    /* No Data */
+    .no-data {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .no-data p {
+        font-size: 18px;
+        margin-bottom: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .filter-row {
+            grid-template-columns: 1fr;
+        }
+
+        .exams-table {
+            font-size: 13px;
+        }
+
+        .exams-table th,
+        .exams-table td {
+            padding: 12px 8px;
+        }
+
+        .actions {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .pagination {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .page-link {
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+    }
+</style>
+{% endblock %}

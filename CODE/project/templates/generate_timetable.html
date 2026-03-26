@@ -1,0 +1,1027 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block main %}
+<div class="main-content" id="mainContent">
+    <h2 class="page-title">Generate Time Table</h2>
+    
+    {% if messages %}
+    {% for message in messages %}
+    <p style="text-align: center; color: {% if message.tags == 'success' %}#4CAF50{% else %}#FF4D4D{% endif %};">
+        {{ message }}
+    </p>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Selection Form -->
+    <div class="form-container">
+        <form method="POST" action="{% url 'generate_timetable' %}" class="selection-form">
+            {% csrf_token %}
+            <div class="selection-grid">
+                <div class="form-group">
+                    <label for="academic_year">Academic Year:</label>
+                    <select id="academic_year" name="academic_year" required class="form-input">
+                        <option value="">Select Academic Year</option>
+                        {% for year in academic_years %}
+                        <option style="color: black;" value="{{ year.start_year }}-{{ year.end_year }}" 
+                            {% if selected_year == year.start_year|add:"-"|add:year.end_year %}selected{% endif %}>
+                            {{ year.start_year }}-{{ year.end_year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester:</label>
+                    <select id="semester" name="semester" required class="form-input">
+                        <option value="">Select Semester</option>
+                        <option style="color: black;" value="1" {% if selected_semester == "1" %}selected{% endif %}>Semester 1</option>
+                        <option style="color: black;" value="2" {% if selected_semester == "2" %}selected{% endif %}>Semester 2</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department:</label>
+                    <select id="department" name="department" required class="form-input">
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                        <option style="color: black;" value="{{ dept.department_name }}" 
+                            {% if selected_department == dept.department_name %}selected{% endif %}>
+                            {{ dept.department_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="generate-btn">
+                <i class="fas fa-table"></i> Generate Time Table
+            </button>
+        </form>
+    </div>
+
+    <!-- Generated Timetable -->
+    {% if timetable_data %}
+    <div class="timetable-container">
+        <h3 class="timetable-title">
+            Time Table for {{ selected_department }} - Semester {{ selected_semester }} ({{ selected_year }})
+        </h3>
+        
+        <div class="timetable-actions">
+            <button class="action-btn print-btn" onclick="printTimetable()">
+                <i class="fas fa-print"></i> Print
+            </button>
+            <button class="action-btn download-btn" onclick="downloadTimetable()">
+                <i class="fas fa-download"></i> Download PDF
+            </button>
+        </div>
+
+        <div class="timetable-wrapper">
+            <table class="timetable" id="timetable">
+                <thead>
+                    <tr>
+                        <th class="time-header">Time/Day</th>
+                        <th>Monday</th>
+                        <th>Tuesday</th>
+                        <th>Wednesday</th>
+                        <th>Thursday</th>
+                        <th>Friday</th>
+                        <th>Saturday</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Period 1 -->
+                    <tr>
+                        <td class="period-time">
+                            <strong>Period 1</strong><br>
+                            <span class="time-slot">9:00 - 9:50</span>
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Monday.1 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Monday.1.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Monday.1.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Monday.1.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Tuesday.1 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Tuesday.1.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Tuesday.1.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Tuesday.1.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Wednesday.1 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Wednesday.1.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Wednesday.1.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Wednesday.1.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Thursday.1 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Thursday.1.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Thursday.1.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Thursday.1.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Friday.1 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Friday.1.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Friday.1.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Friday.1.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Saturday.1 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Saturday.1.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Saturday.1.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Saturday.1.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- Period 2 -->
+                    <tr>
+                        <td class="period-time">
+                            <strong>Period 2</strong><br>
+                            <span class="time-slot">10:00 - 10:50</span>
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Monday.2 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Monday.2.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Monday.2.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Monday.2.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Tuesday.2 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Tuesday.2.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Tuesday.2.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Tuesday.2.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Wednesday.2 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Wednesday.2.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Wednesday.2.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Wednesday.2.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Thursday.2 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Thursday.2.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Thursday.2.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Thursday.2.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Friday.2 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Friday.2.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Friday.2.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Friday.2.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Saturday.2 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Saturday.2.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Saturday.2.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Saturday.2.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- Period 3 -->
+                    <tr>
+                        <td class="period-time">
+                            <strong>Period 3</strong><br>
+                            <span class="time-slot">11:00 - 11:50</span>
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Monday.3 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Monday.3.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Monday.3.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Monday.3.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Tuesday.3 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Tuesday.3.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Tuesday.3.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Tuesday.3.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Wednesday.3 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Wednesday.3.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Wednesday.3.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Wednesday.3.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Thursday.3 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Thursday.3.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Thursday.3.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Thursday.3.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Friday.3 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Friday.3.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Friday.3.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Friday.3.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Saturday.3 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Saturday.3.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Saturday.3.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Saturday.3.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- Period 4 -->
+                    <tr>
+                        <td class="period-time">
+                            <strong>Period 4</strong><br>
+                            <span class="time-slot">12:00 - 12:50</span>
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Monday.4 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Monday.4.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Monday.4.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Monday.4.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Tuesday.4 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Tuesday.4.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Tuesday.4.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Tuesday.4.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Wednesday.4 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Wednesday.4.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Wednesday.4.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Wednesday.4.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Thursday.4 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Thursday.4.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Thursday.4.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Thursday.4.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Friday.4 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Friday.4.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Friday.4.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Friday.4.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Saturday.4 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Saturday.4.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Saturday.4.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Saturday.4.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- Period 5 -->
+                    <tr>
+                        <td class="period-time">
+                            <strong>Period 5</strong><br>
+                            <span class="time-slot">2:00 - 2:50</span>
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Monday.5 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Monday.5.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Monday.5.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Monday.5.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Tuesday.5 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Tuesday.5.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Tuesday.5.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Tuesday.5.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Wednesday.5 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Wednesday.5.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Wednesday.5.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Wednesday.5.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Thursday.5 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Thursday.5.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Thursday.5.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Thursday.5.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Friday.5 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Friday.5.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Friday.5.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Friday.5.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Saturday.5 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Saturday.5.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Saturday.5.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Saturday.5.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- Period 6 -->
+                    <tr>
+                        <td class="period-time">
+                            <strong>Period 6</strong><br>
+                            <span class="time-slot">3:00 - 3:50</span>
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Monday.6 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Monday.6.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Monday.6.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Monday.6.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Tuesday.6 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Tuesday.6.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Tuesday.6.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Tuesday.6.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Wednesday.6 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Wednesday.6.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Wednesday.6.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Wednesday.6.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Thursday.6 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Thursday.6.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Thursday.6.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Thursday.6.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Friday.6 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Friday.6.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Friday.6.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Friday.6.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                        <td class="subject-cell">
+                            {% if timetable_data.Saturday.6 %}
+                            <div class="subject-info">
+                                <strong class="subject-name">{{ timetable_data.Saturday.6.name }}</strong>
+                                <span class="faculty-name">{{ timetable_data.Saturday.6.faculty }}</span>
+                                <span class="room-number">{{ timetable_data.Saturday.6.room }}</span>
+                            </div>
+                            {% else %}
+                            <div class="empty-slot">-</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2E86C1;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin-bottom: 25px;
+        text-align: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Messages (Success/Error) */
+    .messages {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 15px;
+        font-weight: 500;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        border-radius: 8px;
+    }
+
+    .messages p {
+        margin: 8px 0;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .messages p.success {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .messages p.error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+
+    .messages p.warning {
+        color: #856404;
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+    }
+
+    .messages p.info {
+        color: #0c5460;
+        background-color: #d1ecf1;
+        border: 1px solid #bee5eb;
+    }
+
+    /* Selection Form */
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto 40px;
+        padding: 35px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e9ecef;
+    }
+
+    .selection-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 24px;
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group label {
+        font-size: 15px;
+        font-weight: 600;
+        color: #495057;
+        letter-spacing: 0.3px;
+    }
+
+    .form-input {
+        padding: 14px 16px;
+        font-size: 15px;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #212529;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #2E86C1;
+        background: #f8fdff;
+        box-shadow: 0 0 0 3px rgba(46, 134, 193, 0.15);
+    }
+
+    .form-input::placeholder {
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    /* Select Dropdown Styling */
+    select.form-input {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236c757d' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-size: 10px;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    select.form-input option {
+        color: #212529;
+        background: #ffffff;
+    }
+
+    .generate-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(90deg, #2E86C1, #1E5A8D);
+        border: none;
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .generate-btn:hover {
+        background: linear-gradient(90deg, #1E5A8D, #2E86C1);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(46, 134, 193, 0.3);
+    }
+
+    .generate-btn i {
+        font-size: 18px;
+    }
+
+    /* Timetable Section */
+    .timetable-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 35px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e9ecef;
+    }
+
+    .timetable-title {
+        text-align: center;
+        color: #212529;
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        letter-spacing: 0.5px;
+    }
+
+    .timetable-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 140px;
+        justify-content: center;
+    }
+
+    .print-btn {
+        background: #28a745;
+    }
+
+    .print-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(40, 167, 69, 0.3);
+    }
+
+    .download-btn {
+        background: #dc3545;
+    }
+
+    .download-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(220, 53, 69, 0.3);
+    }
+
+    .action-btn i {
+        font-size: 16px;
+    }
+
+    .timetable-wrapper {
+        overflow-x: auto;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .timetable {
+        width: 100%;
+        border-collapse: collapse;
+        background: #ffffff;
+        font-size: 14.5px;
+    }
+
+    .timetable th {
+        background: linear-gradient(90deg, #2E86C1, #1E5A8D);
+        color: #ffffff;
+        padding: 16px 12px;
+        text-align: center;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        font-size: 13.5px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .time-header {
+        background: linear-gradient(90deg, #1E5A8D, #2E86C1) !important;
+        min-width: 100px;
+    }
+
+    .timetable td {
+        padding: 14px 10px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+        vertical-align: top;
+        min-height: 90px;
+        transition: background 0.2s ease;
+    }
+
+    .period-time {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #2c3e50;
+        text-align: left;
+        padding-left: 16px;
+        min-width: 110px;
+    }
+
+    .time-slot {
+        font-size: 12px;
+        color: #6c757d;
+        display: block;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    .subject-cell {
+        min-width: 140px;
+        position: relative;
+    }
+
+    .subject-info {
+        padding: 10px;
+        background: #f8fdff;
+        border-radius: 8px;
+        border: 1px solid #b8daff;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .subject-info:hover {
+        background: #e3f2fd;
+        border-color: #2E86C1;
+        transform: translateY(-1px);
+    }
+
+    .subject-name {
+        display: block;
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+        line-height: 1.3;
+    }
+
+    .faculty-name {
+        display: block;
+        color: #495057;
+        font-size: 12.5px;
+        margin-bottom: 4px;
+        font-weight: 500;
+    }
+
+    .room-number {
+        display: block;
+        color: #2E86C1;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: rgba(46, 134, 193, 0.1);
+        padding: 2px 6px;
+        border-radius: 4px;
+        align-self: flex-start;
+    }
+
+    .empty-slot {
+        color: #adb5bd;
+        font-style: italic;
+        font-size: 14px;
+    }
+
+    .timetable tr:hover td:not(.period-time) {
+        background: #f8f9fa;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        .timetable th,
+        .timetable td {
+            padding: 10px 8px;
+            font-size: 13.5px;
+        }
+
+        .subject-name {
+            font-size: 13.5px;
+        }
+
+        .faculty-name,
+        .room-number {
+            font-size: 12px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .form-container,
+        .timetable-container {
+            padding: 25px;
+            margin: 0 15px 30px;
+        }
+
+        .selection-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .page-title {
+            font-size: 24px;
+        }
+
+        .timetable th,
+        .timetable td {
+            padding: 8px 6px;
+            font-size: 13px;
+        }
+
+        .timetable-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .action-btn {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .subject-info {
+            padding: 8px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .form-container,
+        .timetable-container {
+            padding: 20px;
+            margin: 0 10px 25px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            letter-spacing: 1px;
+        }
+
+        .timetable th,
+        .timetable td {
+            padding: 6px 4px;
+            font-size: 12px;
+        }
+
+        .subject-name {
+            font-size: 13px;
+        }
+
+        .faculty-name,
+        .room-number {
+            font-size: 11px;
+        }
+
+        .time-slot {
+            font-size: 11px;
+        }
+
+        .generate-btn,
+        .action-btn {
+            padding: 14px;
+            font-size: 15px;
+        }
+    }
+
+    /* Print Styles */
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        #timetable, #timetable * {
+            visibility: visible;
+        }
+        #timetable {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+        .timetable th {
+            background: #2E86C1 !important;
+            -webkit-print-color-adjust: exact;
+        }
+    }
+</style>
+
+<script>
+    function printTimetable() {
+        const timetable = document.getElementById('timetable');
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Time Table - {{ selected_department }}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+                        th { background-color: #2E86C1; color: white; }
+                        .period-time { background-color: #f8f9fa; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <h2>Time Table for {{ selected_department }} - Semester {{ selected_semester }} ({{ selected_year }})</h2>
+                    ${timetable.outerHTML}
+                </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+
+    function downloadTimetable() {
+        alert('PDF download functionality would be implemented in the backend');
+    }
+</script>
+{% endblock %}

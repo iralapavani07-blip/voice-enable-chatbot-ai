@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Admin Dashboard - AI Resource Optimizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"> <!-- Font Awesome for icons -->
+    <style>
+        /* Global Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef, #f8f9fa);
+            min-height: 100vh;
+            color: #333333;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Particle Animation - Disabled for simplicity */
+        .particles {
+            display: none;
+        }
+
+        /* Header Section */
+        .header {
+            width: 100%;
+            background: #ffffff;
+            padding: 18px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .header .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2E86C1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: color 0.3s ease;
+        }
+
+        .header .logo:hover {
+            color: #1E5A8D;
+        }
+
+        .header .user-menu {
+            position: relative;
+        }
+
+        .header .user-menu .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+            padding: 8px 0;
+            z-index: 4;
+            border: 1px solid #dee2e6;
+        }
+
+        .header .user-menu:hover .dropdown {
+            display: block;
+        }
+
+        .header .user-menu .dropdown a {
+            display: block;
+            padding: 12px 20px;
+            color: #495057;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .header .user-menu .dropdown a:hover {
+            color: #2E86C1;
+            background: #f8f9fa;
+            padding-left: 25px;
+        }
+
+        .header .date-time {
+            font-size: 15px;
+            color: #6c757d;
+            transition: color 0.3s ease;
+        }
+
+        .header .date-time:hover {
+            color: #2E86C1;
+        }
+
+        /* Sidebar (Admin Nav) */
+        .sidebar {
+            width: 270px;
+            background: #ffffff;
+            height: calc(100vh - 75px);
+            position: fixed;
+            top: 75px;
+            left: 0;
+            padding: 25px 0;
+            transition: transform 0.3s ease;
+            z-index: 2;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+            border-right: 1px solid #dee2e6;
+        }
+
+        .sidebar.hide {
+            transform: translateX(-270px);
+        }
+
+        .sidebar-toggle {
+            display: none;
+            font-size: 26px;
+            color: #2E86C1;
+            cursor: pointer;
+            position: absolute;
+            top: 25px;
+            left: 20px;
+            z-index: 4;
+            transition: color 0.3s ease;
+        }
+
+        .sidebar-toggle:hover {
+            color: #1E5A8D;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar ul li {
+            padding: 16px 25px;
+            color: #555555;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 14px;
+        }
+
+        .sidebar ul li:hover,
+        .sidebar ul li.active {
+            background: #f8f9fa;
+            color: #2E86C1;
+            border-left: 4px solid #2E86C1;
+            padding-left: 21px;
+        }
+
+        .sidebar ul li i {
+            margin-right: 15px;
+            transition: all 0.3s ease;
+            color: #6c757d;
+        }
+
+        .sidebar ul li:hover i,
+        .sidebar ul li.active i {
+            color: #2E86C1;
+            transform: translateX(4px);
+        }
+
+        .sidebar .dropdown {
+            display: none;
+            padding-left: 45px;
+            background: #f8f9fa;
+        }
+
+        .sidebar .dropdown.active {
+            display: block;
+        }
+
+        .sidebar .dropdown li {
+            padding: 12px 25px;
+            font-size: 13px;
+            border-left: none;
+        }
+
+        .sidebar .dropdown li:hover {
+            background: #e9ecef;
+            color: #1E5A8D;
+            padding-left: 35px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 270px;
+            padding: 35px;
+            flex-grow: 1;
+            transition: margin-left 0.3s ease;
+            position: relative;
+            z-index: 1;
+            background: #f8f9fa;
+        }
+
+        .main-content.shifted {
+            margin-left: 0;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .card i {
+            font-size: 36px;
+            color: #2E86C1;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover i {
+            color: #1E5A8D;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333333;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2E86C1;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 35px;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 220px;
+            padding: 16px;
+            background: linear-gradient(90deg, #2E86C1, #1E5A8D);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(90deg, #1E5A8D, #2E86C1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 134, 193, 0.4);
+        }
+
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 35px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .data-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+            transition: background-color 0.3s ease;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 18px 0;
+            color: #6c757d;
+            font-size: 13px;
+            width: 100%;
+            background: #ffffff;
+            border-top: 1px solid #dee2e6;
+            z-index: 2;
+            box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .footer .social-links {
+            margin-top: 8px;
+        }
+
+        .footer .social-links a {
+            color: #2E86C1;
+            margin: 0 12px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+
+        .footer .social-links a:hover {
+            color: #1E5A8D;
+            transform: scale(1.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-270px);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .main-content.shifted {
+                margin-left: 270px;
+            }
+
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                min-width: 100%;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                flex-direction: column;
+                gap: 12px;
+                padding: 15px;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .card {
+                padding: 25px 20px;
+            }
+
+            .card h3 {
+                font-size: 16px;
+            }
+
+            .card p {
+                font-size: 24px;
+            }
+
+            .action-btn {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            .header .user-menu .dropdown {
+                right: -10px;
+                min-width: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles">
+        <script>
+            function createParticles() {
+                const particlesContainer = document.querySelector('.particles');
+                for (let i = 0; i < 70; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    const size = Math.random() * 7 + 2;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    particle.style.left = `${Math.random() * 100}vw`;
+                    particle.style.animationDuration = `${Math.random() * 15 + 7}s`;
+                    particle.style.animationDelay = `${Math.random() * 7}s`;
+                    particlesContainer.appendChild(particle);
+                }
+            }
+            window.onload = createParticles;
+        </script>
+    </div>
+    <div class="header">
+        <div class="logo">AI Resource Optimizer</div>
+        <div class="user-menu">
+            <i class="fas fa-user"></i> Admin
+            <div class="dropdown">
+                <a href="#">Profile</a>
+                <a href="#">Department</a>
+                <a href="#">Academic Years</a>
+                <a href="#">Faculties</a>
+                <a href="#">Generate Time Table</a>
+                <a href="{% url 'logout_user' %}">Logout</a>
+            </div>
+        </div>
+    </div>
+    <i class="fas fa-bars sidebar-toggle" onclick="toggleSidebar()"></i>
+    {% block nav %}
+    <div class="sidebar" id="sidebar">
+        <ul>
+            <li class="active"><a href="{% url 'admin_dashboard' %}"><i class="fas fa-tachometer-alt"></i> Dashboard </a></li>
+            <li><a>
+                <i class="fas fa-users"></i> Departments
+                </a>
+                <ul class="dropdown">
+                    <li><a href="{% url 'add_department' %}"><i class="fas fa-user-plus"></i>Add Departments</a></li>
+                    <li><a href="{% url 'view_deparments' %}"><i class="fas fa-user-times"></i>View Departments</a></li>
+                </ul>
+            </li>
+            <li><a>
+                <i class="fas fa-calendar"></i></i></i>Academic Years
+                </a>
+                <ul class="dropdown">
+                    <li><a href="{% url 'add_academic_year' %}"></i> Add Year</a></li>
+                </ul>
+            </li>
+            <li><a>
+                <i class="fas fa-users"></i> Faculty
+                </a>
+                <ul class="dropdown">
+                    <li><a href="{% url 'add_faculty' %}"><i class="fas fa-user-plus"></i> Add Faculty</a></li>
+                    <li><a href="{% url 'view_faculty' %}"><i class="fas fa-user-times"></i> View Faculty</a></li>
+                </ul>
+            </li>
+
+            <li><a>
+                <i class="fas fa-users"></i> Exams
+                </a>
+                <ul class="dropdown">
+                    <li><a href="{% url 'add_exam' %}"><i class="fas fa-user-plus"></i> Add Exams</a></li>
+                    <li><a href="{% url 'view_exams' %}"><i class="fas fa-user-times"></i> View Exams</a></li>
+                </ul>
+            </li>
+            <li><a href="{% url 'generate_timetable' %}"><i class="fas fa-cogs"></i> Generate Time Table</a></li>
+            <!-- <li><a><i class="fas fa-cogs"></i>View Time Tables</a></li> -->
+
+            <li><a href="{% url 'logout_user' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+    {% endblock %}
+
+    {% block main %}
+    <div class="main-content" id="mainContent">
+        <div class="dashboard-cards">
+            <div class="card">
+                <i class="fas fa-users"></i>
+                <h3>Total Users</h3>
+                <p>{{students}}</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Active Sessions</h3>
+                <p>456</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-server"></i>
+                <h3>Resource Usage</h3>
+                <p>78%</p>
+            </div>
+        </div>
+        <div class="quick-actions">
+            <a href="{% url 'add_department' %}" class="action-btn">ADD DEPARMENTS</a>
+            <a href="{% url 'add_academic_year' %}" class="action-btn">ADD YEARS</a>
+            <a href="{% url 'add_faculty' %}" class="action-btn">ADD FACULTY</a>
+        </div>
+        <div class="data-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S_NO</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in view_students %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{i.username}}</td>
+                        <td>{{i.email}}</td>
+                        <td>{{i.is_active}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endblock %}
+    <div class="footer">
+        &copy; 2025 AI Resource Optimizer | Generated on Monday, October 27, 2025 at 05:37 PM IST
+        <div class="social-links">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+        </div>
+    </div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('show');
+            mainContent.classList.toggle('shifted');
+        }
+
+        document.querySelectorAll('.sidebar ul li').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.querySelector('.dropdown')) {
+                    item.querySelector('.dropdown').classList.toggle('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

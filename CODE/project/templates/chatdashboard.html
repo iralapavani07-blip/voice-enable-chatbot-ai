@@ -1,0 +1,1528 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #343541;
+            color: #ececf1;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: #202123;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #4d4d4f;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #4d4d4f;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ececf1;
+        }
+
+        .logo i {
+            color: #10a37f;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            background: #10a37f;
+            border: 1px solid #0d8c6c;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .new-chat-btn:hover {
+            background: #0d8c6c;
+            transform: translateY(-1px);
+        }
+
+        .chat-history {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .history-header {
+            font-size: 12px;
+            color: #8e8ea0;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-size: 14px;
+        }
+
+        .history-item:hover {
+            background: #2a2b32;
+        }
+
+        .history-item.active {
+            background: #343541;
+        }
+
+        .history-item i {
+            color: #8e8ea0;
+            font-size: 14px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid #4d4d4f;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: #10a37f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .username {
+            font-size: 14px;
+            font-weight: 500;
+            display: block;
+        }
+
+        .user-status {
+            font-size: 12px;
+            color: #8e8ea0;
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            color: #8e8ea0;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Main Chat Area */
+        .main-chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #343541;
+            position: relative;
+        }
+
+        /* Messages Container */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-height: 0;
+        }
+
+        .message {
+            display: flex;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .user-message .message-avatar {
+            background: #10a37f;
+        }
+
+        .ai-message .message-avatar {
+            background: #19c37d;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .sender-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #8e8ea0;
+        }
+
+        .message-text {
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .message-text p {
+            margin-bottom: 12px;
+        }
+
+        .message-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            background: #40414f;
+            border: 1px solid #565869;
+            color: #ececf1;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #4d4d4f;
+        }
+
+        .action-btn.speaking {
+            background: #10a37f;
+            border-color: #10a37f;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Welcome Message */
+        .welcome-section {
+            text-align: center;
+            padding: 20px 20px 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .welcome-icon {
+            font-size: 36px;
+            color: #10a37f;
+            margin-bottom: 15px;
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #10a37f, #19c37d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-subtitle {
+            font-size: 14px;
+            color: #8e8ea0;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 15px 20px;
+            border-top: 1px solid #4d4d4f;
+            background: #343541;
+        }
+
+        .input-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            background: #40414f;
+            border: 1px solid #565869;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 0 auto;
+            max-width: 800px;
+            transition: all 0.3s ease;
+        }
+
+        .input-container:focus-within {
+            border-color: #10a37f;
+            box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-action-btn {
+            background: none;
+            border: none;
+            color: #8e8ea0;
+            cursor: pointer;
+            padding: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .input-action-btn:hover {
+            color: #ececf1;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #ececf1;
+            font-size: 14px;
+            resize: none;
+            max-height: 120px;
+            outline: none;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        .chat-input::placeholder {
+            color: #8e8ea0;
+        }
+
+        .send-btn {
+            background: #10a37f;
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: #0d8c6c;
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            background: #565869;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .input-footer {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .disclaimer {
+            font-size: 11px;
+            color: #8e8ea0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* Quick Prompts */
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+            justify-content: center;
+        }
+
+        .suggestion-chip {
+            background: #40414f;
+            border: 1px solid #565869;
+            color: #ececf1;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-chip:hover {
+            background: #4d4d4f;
+            transform: translateY(-1px);
+        }
+
+        .college-context {
+            background: #2a2b32;
+            border: 1px solid #40414f;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 12px;
+            color: #8e8ea0;
+        }
+
+        .context-label {
+            color: #10a37f;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        /* Typing Indicator */
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #8e8ea0;
+            border-radius: 50%;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        .typing-dot:nth-child(3) { animation-delay: 0s; }
+
+        @keyframes typingAnimation {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Voice Recording Styles */
+        .voice-recording-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: #10a37f;
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 10px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .recording-dot {
+            width: 10px;
+            height: 10px;
+            background: #ff4444;
+            border-radius: 50%;
+            animation: recordingPulse 1s infinite;
+        }
+
+        @keyframes recordingPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-input-btn.recording {
+            color: #ff4444;
+            animation: recordingGlow 1s infinite;
+        }
+
+        @keyframes recordingGlow {
+            0% { box-shadow: 0 0 5px rgba(255, 68, 68, 0.5); }
+            50% { box-shadow: 0 0 15px rgba(255, 68, 68, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(255, 68, 68, 0.5); }
+        }
+
+        .ai-thinking {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #10a37f;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(135deg, #10a37f, #19c37d);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        /* Code Block Styling */
+        .code-block {
+            background: #2d2d2d;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            overflow-x: auto;
+            border: 1px solid #40414f;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #40414f;
+        }
+
+        .code-language {
+            font-size: 12px;
+            color: #8e8ea0;
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            background: #40414f;
+            border: 1px solid #565869;
+            color: #ececf1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #4d4d4f;
+        }
+
+        pre {
+            margin: 0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #f8f8f2;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #202123;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #565869;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b6b7a;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                left: -260px;
+                z-index: 100;
+                height: 100%;
+            }
+
+            .sidebar.open {
+                transform: translateX(260px);
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .welcome-section {
+                padding: 15px 15px 5px;
+            }
+            
+            .welcome-title {
+                font-size: 20px;
+            }
+            
+            .welcome-icon {
+                font-size: 30px;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: #ececf1;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>College AI</span>
+                </div>
+                <button class="new-chat-btn" onclick="startNewChat()">
+                    <i class="fas fa-plus"></i>
+                    New Chat
+                </button>
+            </div>
+
+            <div class="chat-history">
+                <div class="history-header">
+                    <span>Today</span>
+                </div>
+                <div class="history-list" id="todayHistoryList">
+                    <div class="history-item" data-chat-id="welcome" onclick="loadChatHistory('welcome')">
+                        <i class="fas fa-comment"></i>
+                        <span>Welcome Chat</span>
+                    </div>
+                </div>
+
+                <div class="history-header">
+                    <span>Recent Searches</span>
+                </div>
+                <div class="history-list" id="recentHistoryList">
+                    {% for chat in recent_chats %}
+                    <div class="history-item" data-chat-id="{{ chat.id }}" data-prompt="{{ chat.prompt|escapejs }}" data-response="{{ chat.response|escapejs }}" onclick="loadChatHistory('{{ chat.id }}')">
+                        <i class="fas fa-comment"></i>
+                        <span>{{ chat.prompt|truncatechars:30 }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="username">{{ user.username }}</span>
+                        <span class="user-status">Student</span>
+                    </div>
+                    <a href="{% url 'crear_search' %}" class="settings-btn">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="main-chat-area">
+            <!-- Messages Container -->
+            <div class="messages-container" id="messagesContainer">
+                <!-- Welcome Message -->
+                <div class="welcome-section">
+                    <div class="welcome-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h1 class="welcome-title">College AI Assistant</h1>
+                    <p class="welcome-subtitle">
+                        I'm your college AI assistant. I can help with subjects, faculty, timetable, exams, and other college-related queries.
+                    </p>
+                    
+                    <!-- College Context Info -->
+                    <div class="college-context">
+                        <div class="context-label">Your Profile</div>
+                        <div id="userContext">Loading your information...</div>
+                    </div>
+
+                    <!-- Quick Suggestions -->
+                    <div class="suggestion-chips">
+                        <div class="suggestion-chip" onclick="suggestPrompt('What subjects are available in CSE department?')">
+                            Subjects in CSE
+                        </div>
+                        <div class="suggestion-chip" onclick="suggestPrompt('Show me my timetable')">
+                            My Timetable
+                        </div>
+                        <div class="suggestion-chip" onclick="suggestPrompt('Who are the faculty in IT department?')">
+                            Faculty Info
+                        </div>
+                        <div class="suggestion-chip" onclick="suggestPrompt('When are the semester exams?')">
+                            Exam Schedule
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <!-- Voice Recording Indicator -->
+                <div id="voiceRecordingIndicator" class="voice-recording-indicator" style="display: none;">
+                    <div class="recording-dot"></div>
+                    <span>Recording... Speak now</span>
+                </div>
+                
+                <div class="input-container">
+                    <div class="input-actions">
+                        <button class="input-action-btn voice-input-btn" id="voiceInputBtn" title="Voice Input" onclick="toggleVoiceRecording()">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    <textarea 
+                        class="chat-input" 
+                        id="chatInput"
+                        placeholder="Ask about subjects, faculty, timetable, exams..."
+                        rows="1"
+                        onkeydown="handleInputKeydown(event)"
+                    ></textarea>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="input-footer">
+                    <span class="disclaimer">
+                        <i class="fas fa-graduation-cap"></i>
+                        College AI Assistant • Powered by Gemini
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isWaitingForResponse = false;
+        let currentChatId = 'welcome';
+        let isRecording = false;
+        let recognition = null;
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let isSpeaking = false;
+
+        // Store chat history for different conversations
+        let chatHistories = {};
+
+        // Initialize user context
+        function initializeUserContext() {
+            const userContext = document.getElementById('userContext');
+            userContext.innerHTML = "Department: CSE | Semester: 5th | Academic Year: 2024-25";
+        }
+
+        // Initialize speech recognition
+        function initializeSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = function() {
+                    console.log('Speech recognition started');
+                    isRecording = true;
+                    updateVoiceUI();
+                };
+
+                recognition.onresult = function(event) {
+                    let interimTranscript = '';
+                    let finalTranscript = '';
+
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+
+                    if (interimTranscript) {
+                        document.getElementById('chatInput').value = interimTranscript;
+                        autoResizeTextarea(document.getElementById('chatInput'));
+                    }
+
+                    if (finalTranscript) {
+                        document.getElementById('chatInput').value = finalTranscript;
+                        autoResizeTextarea(document.getElementById('chatInput'));
+                    }
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    stopVoiceRecording();
+                    if (event.error !== 'no-speech') {
+                        alert('Speech recognition error: ' + event.error);
+                    }
+                };
+
+                recognition.onend = function() {
+                    console.log('Speech recognition ended');
+                    stopVoiceRecording();
+                    
+                    const text = document.getElementById('chatInput').value.trim();
+                    if (text) {
+                        setTimeout(() => {
+                            sendMessage();
+                        }, 500);
+                    }
+                };
+            } else {
+                console.log('Speech recognition not supported');
+                const voiceBtn = document.getElementById('voiceInputBtn');
+                if (voiceBtn) voiceBtn.style.display = 'none';
+            }
+        }
+
+        // Voice reading functionality
+        function speakResponse(text) {
+            if (!window.speechSynthesis) {
+                console.log('Speech synthesis not supported');
+                return;
+            }
+
+            if (isSpeaking) {
+                stopSpeaking();
+            }
+
+            const cleanText = text.replace(/[*_`]/g, '').replace(/\n/g, ' ').replace(/<[^>]*>/g, '');
+            
+            currentUtterance = new SpeechSynthesisUtterance(cleanText);
+            currentUtterance.lang = 'en-US';
+            currentUtterance.rate = 0.9;
+            currentUtterance.pitch = 1;
+            currentUtterance.volume = 1;
+            
+            currentUtterance.onstart = function() {
+                isSpeaking = true;
+                updateSpeakingUI(true);
+            };
+            
+            currentUtterance.onend = function() {
+                isSpeaking = false;
+                updateSpeakingUI(false);
+                currentUtterance = null;
+            };
+            
+            currentUtterance.onerror = function(event) {
+                console.error('Speech synthesis error:', event);
+                isSpeaking = false;
+                updateSpeakingUI(false);
+                currentUtterance = null;
+            };
+            
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        function stopSpeaking() {
+            if (speechSynthesis.speaking || speechSynthesis.pending) {
+                speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            updateSpeakingUI(false);
+            currentUtterance = null;
+        }
+
+        function toggleSpeakResponse(button, text) {
+            if (isSpeaking) {
+                stopSpeaking();
+                button.innerHTML = '<i class="fas fa-volume-up"></i> Speak';
+            } else {
+                speakResponse(text);
+                button.innerHTML = '<i class="fas fa-stop"></i> Stop';
+            }
+        }
+
+        function updateSpeakingUI(isSpeakingActive) {
+            const speakButtons = document.querySelectorAll('.speak-response-btn');
+            speakButtons.forEach(btn => {
+                if (isSpeakingActive && btn.closest('.message') === document.querySelector('.ai-message:last-child')) {
+                    btn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+                    btn.classList.add('speaking');
+                } else {
+                    btn.innerHTML = '<i class="fas fa-volume-up"></i> Speak';
+                    btn.classList.remove('speaking');
+                }
+            });
+        }
+
+        function toggleVoiceRecording() {
+            if (isRecording) {
+                stopVoiceRecording();
+            } else {
+                startVoiceRecording();
+            }
+        }
+
+        function startVoiceRecording() {
+            if (!recognition) {
+                initializeSpeechRecognition();
+            }
+            
+            try {
+                document.getElementById('chatInput').value = '';
+                recognition.start();
+            } catch (error) {
+                console.error('Error starting speech recognition:', error);
+                alert('Error starting voice recording. Please try again.');
+            }
+        }
+
+        function stopVoiceRecording() {
+            if (recognition && isRecording) {
+                recognition.stop();
+            }
+            isRecording = false;
+            updateVoiceUI();
+        }
+
+        function updateVoiceUI() {
+            const voiceBtn = document.getElementById('voiceInputBtn');
+            const indicator = document.getElementById('voiceRecordingIndicator');
+            
+            if (isRecording) {
+                voiceBtn.classList.add('recording');
+                indicator.style.display = 'flex';
+            } else {
+                voiceBtn.classList.remove('recording');
+                indicator.style.display = 'none';
+            }
+        }
+
+        function generateChatId() {
+            return 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function startNewChat() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            messagesContainer.innerHTML = `
+                <div class="welcome-section">
+                    <div class="welcome-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h1 class="welcome-title">College AI Assistant</h1>
+                    <p class="welcome-subtitle">
+                        I'm your college AI assistant. I can help with subjects, faculty, timetable, exams, and other college-related queries.
+                    </p>
+                    
+                    <div class="college-context">
+                        <div class="context-label">Your Profile</div>
+                        <div id="userContext">Department: CSE | Semester: 5th | Academic Year: 2024-25</div>
+                    </div>
+
+                    <div class="suggestion-chips">
+                        <div class="suggestion-chip" onclick="suggestPrompt('What subjects are available in CSE department?')">
+                            Subjects in CSE
+                        </div>
+                        <div class="suggestion-chip" onclick="suggestPrompt('Show me my timetable')">
+                            My Timetable
+                        </div>
+                        <div class="suggestion-chip" onclick="suggestPrompt('Who are the faculty in IT department?')">
+                            Faculty Info
+                        </div>
+                        <div class="suggestion-chip" onclick="suggestPrompt('When are the semester exams?')">
+                            Exam Schedule
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            currentChatId = generateChatId();
+            isWaitingForResponse = false;
+            updateSendButton();
+            
+            document.getElementById('chatInput').value = '';
+            
+            stopSpeaking();
+            
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+            
+            // Update active state
+            document.querySelectorAll('.history-item').forEach(item => {
+                item.classList.remove('active');
+            });
+        }
+
+        function loadChatHistory(chatId) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            messagesContainer.innerHTML = '';
+            
+            // Update active state in sidebar
+            document.querySelectorAll('.history-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const activeItem = document.querySelector(`.history-item[data-chat-id="${chatId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+            }
+            
+            currentChatId = chatId;
+            
+            // Check if this is a recent chat from Django
+            const recentChatItem = document.querySelector(`.history-item[data-chat-id="${chatId}"]`);
+            if (recentChatItem && recentChatItem.getAttribute('data-prompt') && recentChatItem.getAttribute('data-response')) {
+                // This is a recent chat from Django with both prompt and response
+                const prompt = recentChatItem.getAttribute('data-prompt');
+                const response = recentChatItem.getAttribute('data-response');
+                const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                // Add user message
+                addUserMessage(prompt, timestamp, false);
+                // Add AI response
+                addAiMessage(response, timestamp, false);
+                
+                // Store in local history
+                chatHistories[chatId] = [
+                    { type: 'user', text: prompt, time: timestamp },
+                    { type: 'ai', text: response, time: timestamp }
+                ];
+            } 
+            else if (chatHistories[chatId] && chatHistories[chatId].length > 0) {
+                // Load from local saved messages
+                chatHistories[chatId].forEach(msg => {
+                    if (msg.type === 'user') {
+                        addUserMessage(msg.text, msg.time, false);
+                    } else if (msg.type === 'ai') {
+                        addAiMessage(msg.text, msg.time, false);
+                    }
+                });
+            } 
+            else if (chatId === 'welcome') {
+                // Load welcome screen
+                messagesContainer.innerHTML = `
+                    <div class="welcome-section">
+                        <div class="welcome-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h1 class="welcome-title">College AI Assistant</h1>
+                        <p class="welcome-subtitle">
+                            I'm your college AI assistant. I can help with subjects, faculty, timetable, exams, and other college-related queries.
+                        </p>
+                        
+                        <div class="college-context">
+                            <div class="context-label">Your Profile</div>
+                            <div id="userContext">Department: CSE | Semester: 5th | Academic Year: 2024-25</div>
+                        </div>
+
+                        <div class="suggestion-chips">
+                            <div class="suggestion-chip" onclick="suggestPrompt('What subjects are available in CSE department?')">
+                                Subjects in CSE
+                            </div>
+                            <div class="suggestion-chip" onclick="suggestPrompt('Show me my timetable')">
+                                My Timetable
+                            </div>
+                            <div class="suggestion-chip" onclick="suggestPrompt('Who are the faculty in IT department?')">
+                                Faculty Info
+                            </div>
+                            <div class="suggestion-chip" onclick="suggestPrompt('When are the semester exams?')">
+                                Exam Schedule
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } 
+            else {
+                // Show empty state
+                messagesContainer.innerHTML = `
+                    <div class="welcome-section">
+                        <div class="welcome-icon">
+                            <i class="fas fa-comment-slash"></i>
+                        </div>
+                        <h1 class="welcome-title">No Messages Yet</h1>
+                        <p class="welcome-subtitle">
+                            Start a conversation by typing a message below!
+                        </p>
+                    </div>
+                `;
+            }
+            
+            scrollToBottom();
+            isWaitingForResponse = false;
+            updateSendButton();
+            stopSpeaking();
+        }
+
+        function suggestPrompt(prompt) {
+            document.getElementById('chatInput').value = prompt;
+            document.getElementById('chatInput').focus();
+            autoResizeTextarea(document.getElementById('chatInput'));
+        }
+
+        function handleInputKeydown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+            autoResizeTextarea(event.target);
+        }
+
+        function autoResizeTextarea(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+        }
+
+        function sendMessage() {
+            if (isWaitingForResponse) return;
+            
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            const welcomeSection = document.querySelector('.welcome-section');
+            if (welcomeSection) {
+                welcomeSection.remove();
+            }
+
+            addUserMessage(message);
+            
+            input.value = '';
+            input.style.height = 'auto';
+            
+            showTypingIndicator();
+            
+            sendToDjangoBackend(message);
+            
+            isWaitingForResponse = true;
+            updateSendButton();
+        }
+
+        function sendToDjangoBackend(message) {
+            const formData = new FormData();
+            formData.append('message', message);
+            formData.append('chat_id', currentChatId);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            showAIThinking();
+
+            fetch('{% url "chatdashboard" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                removeTypingIndicator();
+                removeAIThinking();
+                
+                let responseText = '';
+                if (data.response) {
+                    responseText = data.response;
+                    addAiMessage(responseText);
+                    speakResponse(responseText);
+                } else {
+                    responseText = "I'm sorry, I couldn't process your request. Please try again.";
+                    addAiMessage(responseText);
+                    speakResponse(responseText);
+                }
+                
+                // Add to recent chats sidebar if new chat
+                if (currentChatId !== 'welcome' && !document.querySelector(`.history-item[data-chat-id="${currentChatId}"]`)) {
+                    addToChatHistory(message, currentChatId, responseText);
+                }
+                
+                isWaitingForResponse = false;
+                updateSendButton();
+            })
+            .catch(error => {
+                console.error('Error sending message to backend:', error);
+                removeTypingIndicator();
+                removeAIThinking();
+                
+                const fallbackResponse = generateAIResponse(message);
+                addAiMessage(fallbackResponse);
+                speakResponse(fallbackResponse);
+                isWaitingForResponse = false;
+                updateSendButton();
+            });
+        }
+
+        function showAIThinking() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'message ai-message';
+            thinkingDiv.id = 'aiThinking';
+            thinkingDiv.innerHTML = `
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="ai-thinking">
+                        <i class="fas fa-brain"></i>
+                        <span>Analyzing college database and generating response...</span>
+                        <span class="ai-badge">AI</span>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(thinkingDiv);
+            scrollToBottom();
+        }
+
+        function removeAIThinking() {
+            const thinkingIndicator = document.getElementById('aiThinking');
+            if (thinkingIndicator) {
+                thinkingIndicator.remove();
+            }
+        }
+
+        function addUserMessage(message, time = null, save = true) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            const messageTime = time || getCurrentTime();
+            messageDiv.innerHTML = `
+                <div class="message-avatar">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="sender-name">You</span>
+                        <span class="message-time">${messageTime}</span>
+                    </div>
+                    <div class="message-text">
+                        <p>${escapeHtml(message)}</p>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+            
+            if (save && currentChatId) {
+                if (!chatHistories[currentChatId]) {
+                    chatHistories[currentChatId] = [];
+                }
+                chatHistories[currentChatId].push({
+                    type: 'user',
+                    text: message,
+                    time: messageTime
+                });
+            }
+        }
+
+        function addAiMessage(message, time = null, save = true) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai-message';
+            const messageTime = time || getCurrentTime();
+            const escapedMessage = escapeHtml(message);
+            messageDiv.innerHTML = `
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="sender-name">College AI</span>
+                        <span class="message-time">${messageTime}</span>
+                        <span class="ai-badge">AI</span>
+                    </div>
+                    <div class="message-text">
+                        ${formatMessage(message)}
+                    </div>
+                    <div class="message-actions">
+                        <button class="action-btn" onclick="copyToClipboard(this)">
+                            <i class="fas fa-copy"></i>
+                            Copy
+                        </button>
+                        <button class="action-btn speak-response-btn" onclick="toggleSpeakResponse(this, \`${escapedMessage.replace(/`/g, '\\`')}\`)">
+                            <i class="fas fa-volume-up"></i>
+                            Speak
+                        </button>
+                        
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+            
+            if (save && currentChatId) {
+                if (!chatHistories[currentChatId]) {
+                    chatHistories[currentChatId] = [];
+                }
+                chatHistories[currentChatId].push({
+                    type: 'ai',
+                    text: message,
+                    time: messageTime
+                });
+            }
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="sender-name">College AI</span>
+                        <span class="message-time">Typing...</span>
+                    </div>
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function formatMessage(text) {
+            // Replace \u000A with actual newlines
+            if (text && typeof text === 'string') {
+                text = text.replace(/\\u000A/g, '\n');
+                text = text.replace(/\\n/g, '\n');
+            }
+            
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                .replace(/```(\w+)?\n([\s\S]*?)```/g, function(match, lang, code) {
+                    return `<div class="code-block">
+                        <div class="code-header">
+                            <span class="code-language">${lang || 'code'}</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre>${escapeHtml(code.trim())}</pre>
+                    </div>`;
+                })
+                .replace(/\n/g, '<br>');
+        }
+
+        function generateAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('subject') || lowerMessage.includes('course')) {
+                return `I understand you're asking about subjects. In a full implementation, I would show you the specific subjects available in different departments from our college database. For now, please check the college website or contact the administration for the complete curriculum.`;
+            }
+            else if (lowerMessage.includes('faculty') || lowerMessage.includes('teacher')) {
+                return `You're looking for faculty information. When fully implemented, I can show you details about all professors and staff members in different departments including their subjects, contact information, and office hours.`;
+            }
+            else if (lowerMessage.includes('timetable') || lowerMessage.includes('schedule')) {
+                return `I can help with timetable information! Once fully integrated, I'll show you the complete class schedule for your department and semester, including faculty assignments for each period.`;
+            }
+            else if (lowerMessage.includes('exam') || lowerMessage.includes('test')) {
+                return `For exam schedules, I would normally display the complete examination timetable including dates, subjects, and venues from our college database. Please check the notice board or college portal for current exam schedules.`;
+            }
+            else if (lowerMessage.includes('department') || lowerMessage.includes('branch')) {
+                return `Our college offers various departments including CSE, IT, ECE, and more. Each department has specialized subjects and faculty members. Could you specify which department you're interested in?`;
+            }
+            else {
+                return `Thank you for your question about college matters. I'm designed to help with subjects, faculty information, timetables, exam schedules, and other academic queries. Please ask me anything specific about our college!`;
+            }
+        }
+
+        function copyToClipboard(button) {
+            const messageText = button.closest('.message-content').querySelector('.message-text').textContent;
+            navigator.clipboard.writeText(messageText).then(() => {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const code = codeBlock.querySelector('pre').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        function regenerateResponse() {
+            const lastUserMessage = document.querySelector('.user-message:last-child .message-text p');
+            if (lastUserMessage) {
+                const message = lastUserMessage.textContent;
+                sendToDjangoBackend(message);
+            }
+        }
+
+        function addToChatHistory(title, chatId, response) {
+            const recentList = document.getElementById('recentHistoryList');
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.setAttribute('data-chat-id', chatId);
+            historyItem.setAttribute('data-prompt', title);
+            historyItem.setAttribute('data-response', response);
+            historyItem.setAttribute('onclick', `loadChatHistory('${chatId}')`);
+            historyItem.innerHTML = `
+                <i class="fas fa-comment"></i>
+                <span>${escapeHtml(title).substring(0, 30)}${title.length > 30 ? '...' : ''}</span>
+            `;
+            recentList.insertBefore(historyItem, recentList.firstChild);
+        }
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateSendButton() {
+            const sendBtn = document.getElementById('sendBtn');
+            if (isWaitingForResponse) {
+                sendBtn.disabled = true;
+                sendBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+            } else {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUserContext();
+            initializeSpeechRecognition();
+            scrollToBottom();
+            updateSendButton();
+            
+            document.addEventListener('click', function(event) {
+                const sidebar = document.getElementById('sidebar');
+                if (window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                    if (!sidebar.contains(event.target) && !event.target.classList.contains('mobile-menu-btn')) {
+                        sidebar.classList.remove('open');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
